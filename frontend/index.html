@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>🌾 Crop Requirement Checker</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin: 20px;
+    }
+    h1 {
+      color: #2c3e50;
+    }
+    .container {
+      margin: 20px auto;
+      width: 80%;
+    }
+    .chart-container {
+      width: 50%;   /* smaller chart */
+      margin: 20px auto;
+    }
+    table {
+      margin: 30px auto;
+      border-collapse: collapse;
+      width: 70%;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 8px;
+    }
+    th {
+      background-color: #2c3e50;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🌾 Crop Requirement Checker</h1>
+  <div class="container">
+    <label for="crop">Choose Crop:</label>
+    <select id="crop">
+      <optgroup label="Cereals">
+        <option value="wheat">Wheat</option>
+        <option value="rice">Rice</option>
+        <option value="maize">Maize</option>
+        <option value="barley">Barley</option>
+        <option value="oats">Oats</option>
+        <option value="millet">Millet</option>
+        <option value="sorghum">Sorghum</option>
+      </optgroup>
+      <optgroup label="Pulses">
+        <option value="chickpea">Chickpea</option>
+        <option value="lentil">Lentil</option>
+        <option value="pea">Pea</option>
+        <option value="pulses">Mixed Pulses</option>
+        <option value="soybean">Soybean</option>
+        <option value="groundnut">Groundnut</option>
+      </optgroup>
+      <optgroup label="Vegetables">
+        <option value="potato">Potato</option>
+        <option value="tomato">Tomato</option>
+        <option value="onion">Onion</option>
+        <option value="garlic">Garlic</option>
+        <option value="carrot">Carrot</option>
+        <option value="cabbage">Cabbage</option>
+        <option value="cauliflower">Cauliflower</option>
+        <option value="spinach">Spinach</option>
+        <option value="brinjal">Brinjal (Eggplant)</option>
+        <option value="chili">Chili</option>
+        <option value="cucumber">Cucumber</option>
+        <option value="pumpkin">Pumpkin</option>
+        <option value="melon">Melon</option>
+      </optgroup>
+      <optgroup label="Fruits">
+        <option value="banana">Banana</option>
+        <option value="mango">Mango</option>
+        <option value="apple">Apple</option>
+        <option value="grape">Grape</option>
+        <option value="orange">Orange</option>
+        <option value="lemon">Lemon</option>
+        <option value="pineapple">Pineapple</option>
+        <option value="papaya">Papaya</option>
+        <option value="pomegranate">Pomegranate</option>
+        <option value="guava">Guava</option>
+      </optgroup>
+      <optgroup label="Commercial Crops">
+        <option value="cotton">Cotton</option>
+        <option value="sugarcane">Sugarcane</option>
+        <option value="sunflower">Sunflower</option>
+        <option value="mustard">Mustard</option>
+        <option value="tea">Tea</option>
+        <option value="coffee">Coffee</option>
+        <option value="coconut">Coconut</option>
+        <option value="rubber">Rubber</option>
+        <option value="jute">Jute</option>
+        <option value="hemp">Hemp</option>
+        <option value="tobacco">Tobacco</option>
+      </optgroup>
+      <optgroup label="Root/Tuber Crops">
+        <option value="cassava">Cassava</option>
+        <option value="yam">Yam</option>
+      </optgroup>
+    </select>
+    <button onclick="showRequirements()">Show Requirements</button>
+
+    <div class="chart-container">
+      <canvas id="cropChart"></canvas>
+    </div>
+
+    <h2>Requirement Details</h2>
+    <table id="requirementsTable">
+      <thead>
+        <tr>
+          <th>Requirement</th>
+          <th>Value</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <script>
+    // Crop data (sample values with duration & pH for all)
+    const cropRequirements = {
+      wheat: {moisture: 60, temp: 15, rainfall: 50, humidity: 40, duration: "120 days", soilPH: "6.0–7.5"},
+      rice: {moisture: 70, temp: 25, rainfall: 120, humidity: 60, duration: "150 days", soilPH: "5.5–7.0"},
+      maize: {moisture: 55, temp: 20, rainfall: 80, humidity: 50, duration: "90 days", soilPH: "5.5–7.0"},
+      barley: {moisture: 55, temp: 14, rainfall: 40, humidity: 35, duration: "100 days", soilPH: "6.0–7.5"},
+      oats: {moisture: 55, temp: 16, rainfall: 60, humidity: 40, duration: "120 days", soilPH: "5.5–7.0"},
+      millet: {moisture: 45, temp: 28, rainfall: 40, humidity: 30, duration: "80 days", soilPH: "5.0–7.0"},
+      sorghum: {moisture: 50, temp: 27, rainfall: 45, humidity: 35, duration: "110 days", soilPH: "5.5–7.5"},
+      chickpea: {moisture: 45, temp: 20, rainfall: 30, humidity: 30, duration: "100 days", soilPH: "6.0–8.0"},
+      lentil: {moisture: 50, temp: 18, rainfall: 35, humidity: 30, duration: "120 days", soilPH: "6.0–8.0"},
+      pea: {moisture: 55, temp: 15, rainfall: 45, humidity: 35, duration: "90 days", soilPH: "6.0–7.5"},
+      soybean: {moisture: 65, temp: 22, rainfall: 90, humidity: 55, duration: "100 days", soilPH: "6.0–7.5"},
+      groundnut: {moisture: 50, temp: 27, rainfall: 70, humidity: 40, duration: "110 days", soilPH: "6.0–7.5"},
+      pulses: {moisture: 55, temp: 23, rainfall: 60, humidity: 45, duration: "100 days", soilPH: "6.0–7.5"},
+      potato: {moisture: 60, temp: 18, rainfall: 50, humidity: 40, duration: "90 days", soilPH: "5.0–6.5"},
+      tomato: {moisture: 65, temp: 22, rainfall: 60, humidity: 50, duration: "110 days", soilPH: "6.0–7.0"},
+      onion: {moisture: 55, temp: 20, rainfall: 40, humidity: 35, duration: "100 days", soilPH: "6.0–7.0"},
+      garlic: {moisture: 55, temp: 18, rainfall: 35, humidity: 30, duration: "120 days", soilPH: "6.0–7.5"},
+      carrot: {moisture: 60, temp: 16, rainfall: 40, humidity: 35, duration: "90 days", soilPH: "6.0–7.0"},
+      cabbage: {moisture: 65, temp: 17, rainfall: 50, humidity: 40, duration: "120 days", soilPH: "6.0–7.5"},
+      cauliflower: {moisture: 65, temp: 18, rainfall: 55, humidity: 45, duration: "120 days", soilPH: "6.0–7.5"},
+      spinach: {moisture: 70, temp: 16, rainfall: 60, humidity: 50, duration: "40 days", soilPH: "6.0–7.5"},
+      brinjal: {moisture: 65, temp: 22, rainfall: 60, humidity: 50, duration: "120 days", soilPH: "5.5–6.8"},
+      chili: {moisture: 60, temp: 24, rainfall: 55, humidity: 45, duration: "100 days", soilPH: "6.0–7.5"},
+      cucumber: {moisture: 70, temp: 24, rainfall: 70, humidity: 55, duration: "75 days", soilPH: "5.5–7.0"},
+      pumpkin: {moisture: 65, temp: 25, rainfall: 80, humidity: 55, duration: "120 days", soilPH: "6.0–7.5"},
+      melon: {moisture: 65, temp: 24, rainfall: 75, humidity: 55, duration: "90 days", soilPH: "6.0–7.0"},
+      banana: {moisture: 75, temp: 27, rainfall: 150, humidity: 70, duration: "365 days", soilPH: "5.5–7.5"},
+      mango: {moisture: 60, temp: 28, rainfall: 100, humidity: 55, duration: "5 yrs (fruiting)", soilPH: "5.5–7.5"},
+      apple: {moisture: 55, temp: 14, rainfall: 70, humidity: 50, duration: "150 days", soilPH: "6.0–7.0"},
+      grape: {moisture: 60, temp: 18, rainfall: 80, humidity: 55, duration: "150 days", soilPH: "5.5–7.0"},
+      orange: {moisture: 65, temp: 22, rainfall: 90, humidity: 55, duration: "240 days", soilPH: "5.5–6.5"},
+      lemon: {moisture: 65, temp: 22, rainfall: 85, humidity: 55, duration: "210 days", soilPH: "5.5–6.5"},
+      pineapple: {moisture: 70, temp: 25, rainfall: 120, humidity: 65, duration: "18 months", soilPH: "4.5–6.5"},
+      papaya: {moisture: 70, temp: 26, rainfall: 100, humidity: 60, duration: "9 months", soilPH: "5.5–7.0"},
+      pomegranate: {moisture: 60, temp: 24, rainfall: 60, humidity: 50, duration: "180 days", soilPH: "5.5–7.0"},
+      guava: {moisture: 60, temp: 25, rainfall: 70, humidity: 50, duration: "150 days", soilPH: "5.0–7.0"},
+      cotton: {moisture: 50, temp: 28, rainfall: 60, humidity: 35, duration: "180 days", soilPH: "5.5–7.5"},
+      sugarcane: {moisture: 75, temp: 26, rainfall: 150, humidity: 65, duration: "365 days", soilPH: "6.0–7.5"},
+      sunflower: {moisture: 60, temp: 25, rainfall: 65, humidity: 50, duration: "90 days", soilPH: "6.0–7.5"},
+      mustard: {moisture: 50, temp: 18, rainfall: 40, humidity: 35, duration: "120 days", soilPH: "6.0–7.5"},
+      tea: {moisture: 70, temp: 20, rainfall: 150, humidity: 70, duration: "3 yrs (harvest)", soilPH: "4.5–5.5"},
+      coffee: {moisture: 65, temp: 22, rainfall: 120, humidity: 60, duration: "3 yrs (harvest)", soilPH: "6.0–6.5"},
+      coconut: {moisture: 75, temp: 27, rainfall: 150, humidity: 70, duration: "6 yrs (fruiting)", soilPH: "5.0–8.0"},
+      rubber: {moisture: 75, temp: 26, rainfall: 200, humidity: 75, duration: "7 yrs (tapping)", soilPH: "4.5–6.0"},
+      jute: {moisture: 70, temp: 25, rainfall: 120, humidity: 65, duration: "150 days", soilPH: "6.0–7.5"},
+      hemp: {moisture: 60, temp: 22, rainfall: 70, humidity: 50, duration: "100 days", soilPH: "6.0–7.5"},
+      tobacco: {moisture: 55, temp: 24, rainfall: 60, humidity: 45, duration: "120 days", soilPH: "5.5–6.5"},
+      cassava: {moisture: 60, temp: 25, rainfall: 100, humidity: 55, duration: "12 months", soilPH: "5.0–6.5"},
+      yam: {moisture: 65, temp: 26, rainfall: 120, humidity: 60, duration: "9 months", soilPH: "5.5–7.0"}
+    };
+
+    // Chart setup
+    const ctx = document.getElementById("cropChart").getContext("2d");
+    let cropChart = new Chart(ctx, {
+      type: "bar",
+      data: {
+        labels: ["Soil Moisture (%)", "Temperature (°C)", "Rainfall (mm)"],
+        datasets: [{
+          label: "Requirement",
+          data: [0, 0, 0],
+          backgroundColor: ["#3498db", "#e67e22", "#2ecc71"]
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: false },
+          datalabels: {
+            anchor: "end",
+            align: "top",
+            formatter: (val) => val + "%"
+          }
+        }
+      },
+      plugins: [ChartDataLabels]
+    });
+
+    // Show requirements
+    function showRequirements() {
+      const crop = document.getElementById("crop").value;
+      const data = cropRequirements[crop];
+
+      // Update chart
+      cropChart.data.datasets[0].data = [data.moisture, data.temp, data.rainfall];
+      cropChart.update();
+
+      // Update table
+      const tbody = document.querySelector("#requirementsTable tbody");
+      tbody.innerHTML = `
+        <tr><td>Humidity</td><td>${data.humidity}%</td></tr>
+        <tr><td>Duration</td><td>${data.duration}</td></tr>
+        <tr><td>Soil pH</td><td>${data.soilPH}</td></tr>
+      `;
+    }
+  </script>
+</body>
+</html>

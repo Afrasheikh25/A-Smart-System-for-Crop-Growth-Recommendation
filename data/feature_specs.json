@@ -1,0 +1,13 @@
+{
+  "features": {
+    "soil_moisture": {"type": "float", "range": [0, 100]},
+    "temperature_c": {"type": "float", "range": [-10, 50]},
+    "humidity": {"type": "float", "range": [0, 100]},
+    "rainfall_mm": {"type": "float", "range": [0, 200]},
+    "ph": {"type": "float", "range": [3, 9]},
+    "soil_type": {"type": "categorical", "values": ["sandy", "loamy", "clay"]},
+    "crop_type": {"type": "categorical", "values": ["wheat", "rice", "maize"]},
+    "growth_stage": {"type": "categorical", "values": ["seedling", "vegetative", "flowering", "maturity"]}
+  },
+  "target": "needs_irrigation"
+}
